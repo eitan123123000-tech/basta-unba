@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מדריך שלב-אחרי-שלב להסרת באנים</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Assistant', sans-serif;
+        }
+        .step-content a {
+            color: #3b82f6; /* blue-500 */
+            text-decoration: underline;
+        }
+        .step-content a:hover {
+            color: #2563eb; /* blue-600 */
+        }
+        .command-block {
+            background-color: #1f2937; /* gray-800 */
+            color: #d1d5db; /* gray-300 */
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            direction: ltr;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .command-block code {
+            font-family: monospace;
+            word-break: break-all;
+        }
+        .copy-btn {
+            background-color: #4b5563; /* gray-600 */
+            color: white;
+            padding: 0.5rem 0.75rem;
+            border: none;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .copy-btn:hover {
+            background-color: #6b7280; /* gray-500 */
+        }
+        .copy-btn:active {
+            background-color: #374151; /* gray-700 */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-2xl">
+
+        <!-- Landing Page -->
+        <div id="landingPage" class="bg-gray-800 rounded-2xl shadow-2xl p-6 md:p-8 text-center">
+            <h1 class="text-3xl font-bold text-cyan-400">מדריך להסרת באנים מכל השרתים ב-FiveM</h1>
+            <p class="text-gray-300 mt-4 leading-relaxed">
+                ברוכים הבאים! מדריך זה ילווה אתכם צעד אחר צעד בתהליך להסרת באנים מכל השרתים בפייבאם.
+                אם תבצעו את כל השלבים בצורה מדויקת, תוכלו לחזור לשחק בכל השרתים.
+            </p>
+            <p class="mt-4 bg-yellow-900/50 text-yellow-300 border border-yellow-700 p-3 rounded-lg">
+                <strong>שימו לב:</strong> המדריך דורש שימוש בתוכנה להורדת הבאנים של פייבאם בסטה. ללא תוכנה זו, המדריך לא יעבוד.
+            </p>
+            <h2 class="text-xl font-semibold mt-8 mb-4">האם יש לך את תוכנה להורדת באנים?</h2>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button id="hasSoftwareBtn" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-3 px-8 rounded-lg transition duration-300 w-full sm:w-auto">
+                    כן, יש לי את התוכנה
+                </button>
+                <button id="needsSoftwareBtn" class="bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 px-8 rounded-lg transition duration-300 w-full sm:w-auto">
+                    לא, אני צריך את התוכנה
+                </button>
+            </div>
+        </div>
+
+        <!-- Discord Page -->
+        <div id="discordPage" class="bg-gray-800 rounded-2xl shadow-2xl p-6 md:p-8 text-center hidden">
+             <h1 class="text-3xl font-bold text-cyan-400">רכישת התוכנה</h1>
+             <p class="text-gray-300 mt-4 leading-relaxed">
+                כדי לרכוש את תוכנת הורדת הבאנים שלנו ולקבל פרטים נוספים, עליך לפתוח טיקט בשרת הדיסקורד שלנו.
+                צוות התמיכה יסייע לך בתהליך הרכישה.
+             </p>
+             <a href="https://discord.gg/b9zQp3sVfA" target="_blank" rel="noopener noreferrer" class="mt-8 inline-block bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-8 rounded-lg transition duration-300">
+                פתח טיקט בדיסקורד
+             </a>
+        </div>
+
+        <!-- Wizard -->
+        <div id="wizard" class="bg-gray-800 rounded-2xl shadow-2xl p-6 md:p-8 w-full hidden">
+            <header class="mb-6 text-center">
+                <h1 class="text-3xl font-bold text-cyan-400">מדריך להסרת באנים</h1>
+                <p class="text-gray-400 mt-2">בצעו את השלבים הבאים בזהירות ובדיוק לפי הסדר.</p>
+            </header>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-700 rounded-full h-2.5 mb-6">
+                <div id="progressBar" class="bg-cyan-500 h-2.5 rounded-full" style="width: 0%; transition: width 0.3s ease-in-out;"></div>
+            </div>
+
+            <main id="stepContainer" class="bg-gray-700/50 p-6 rounded-lg min-h-[300px] flex flex-col justify-between">
+                <!-- Step content will be injected here -->
+                <div id="stepContent" class="step-content"></div>
+                
+                <!-- Navigation -->
+                <div class="flex justify-between items-center mt-6 pt-4 border-t border-gray-600">
+                    <button id="prevBtn" class="bg-gray-600 hover:bg-gray-500 text-white font-bold py-2 px-6 rounded-lg transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed">הקודם</button>
+                    <div id="stepIndicator" class="text-sm text-gray-400"></div>
+                    <button id="nextBtn" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 px-6 rounded-lg transition duration-300">הבא</button>
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <script>
+        // Page switching logic
+        const landingPage = document.getElementById('landingPage');
+        const wizard = document.getElementById('wizard');
+        const discordPage = document.getElementById('discordPage');
+
+        const hasSoftwareBtn = document.getElementById('hasSoftwareBtn');
+        const needsSoftwareBtn = document.getElementById('needsSoftwareBtn');
+        const backToLandingBtn = document.getElementById('backToLandingBtn');
+
+        hasSoftwareBtn.addEventListener('click', () => {
+            landingPage.classList.add('hidden');
+            wizard.classList.remove('hidden');
+        });
+
+        needsSoftwareBtn.addEventListener('click', () => {
+            landingPage.classList.add('hidden');
+            discordPage.classList.remove('hidden');
+        });
+
+        backToLandingBtn.addEventListener('click', () => {
+            discordPage.classList.add('hidden');
+            landingPage.classList.remove('hidden');
+        });
+
+
+        // Wizard logic
+        const steps = [
+            {
+                title: "התחברות למשתמש מקומי בווינדואוס",
+                content: `
+                    <p>השלב הראשון הוא להתחבר למשתמש מקומי (Local Account) במערכת ההפעלה ווינדואוס.</p>
+                    <p class="mt-4">אם אינכם יודעים איך לעשות זאת, צפו בסרטון ההדרכה הבא:</p>
+                    <a href="https://www.youtube.com/watch?v=anR3DWDOwmI" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block">צפה בסרטון הדרכה</a>
+                `
+            },
+            {
+                title: "ניתוק FiveM מהדיסקורד",
+                content: `
+                    <p>כעת, עליכם לנתק את הקישור בין חשבון ה-FiveM לחשבון הדיסקורד שלכם.</p>
+                    <p class="mt-4">לצפייה בהוראות מפורטות, לחצו על הקישור הבא:</p>
+                    <a href="https://www.youtube.com/watch?v=VSi3NRVNb_I" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block">צפה בסרטון הדרכה</a>
+                `
+            },
+            {
+                title: "התנתקות מהדיסקורד",
+                content: `
+                    <p>לאחר שניתקתם את הקישור, התנתקו לחלוטין מחשבון הדיסקורד שלכם באפליקציה או בדפדפן.</p>
+                `
+            },
+            {
+                title: "התנתקות וסגירת Steam",
+                content: `
+                    <p>התנתקו מחשבון ה-Steam שלכם וודאו שהתוכנה סגורה לחלוטין (גם מהאייקונים הקטנים ליד השעון).</p>
+                    <p class="mt-4">סרטון עזר:</p>
+                    <a href="https://www.youtube.com/watch?v=C9ePa8xVhUU" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block">צפה בסרטון הדרכה</a>
+                `
+            },
+            {
+                title: "הורדת Revo Uninstaller",
+                content: `
+                    <p>הורידו והתקינו את הגרסה החינמית של התוכנה Revo Uninstaller.</p>
+                    <p class="mt-4">תוכנה זו תעזור לנו למחוק אפליקציות בצורה יסודית.</p>
+                    <a href="https://www.revouninstaller.com/products/revo-uninstaller-free/" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block">לחץ כאן להורדה</a>
+                `
+            },
+            {
+                title: "מחיקת אפליקציות Xbox",
+                content: `
+                    <p>פתחו את Revo Uninstaller שהתקנתם, ומחקו דרכה את כל האפליקציות שקשורות ל-Xbox.</p>
+                    <p class="mt-4">בצעו חיפוש מתקדם אחרי כל מחיקה כדי לוודא שלא נשארו קבצים מיותרים.</p>
+                    <a href="https://www.youtube.com/watch?v=M9hm2U_hiGo" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block">צפה בסרטון הדגמה</a>
+                `
+            },
+            {
+                title: "פתיחת PowerShell כמנהל",
+                content: `
+                    <p>1. לחצו על כפתור "התחל" או על זכוכית המגדלת בשורת המשימות.</p>
+                    <p>2. הקלידו <strong>Powershell</strong>.</p>
+                    <p>3. לחצו קליק ימני על התוצאה "Windows PowerShell".</p>
+                    <p>4. בחרו באפשרות <strong>"הפעל כמנהל" (Run as administrator)</strong>.</p>
+                `
+            },
+            {
+                title: "הרצת פקודות ב-PowerShell",
+                content: `
+                    <p>בחלון הכחול שנפתח, העתיקו כל שורה בנפרד, הדביקו בחלון ולחצו <strong>Enter</strong>. חכו שכל פקודה תסיים לפני שתעתיקו את הבאה.</p>
+                    <div id="commands-container"></div>
+                `
+            },
+            {
+                title: "מחיקת תיקיית CitizenFX",
+                content: `
+                    <p>1. לחצו על המקשים <strong>ווינדוס + R</strong> יחד במקלדת. זה יפתח חלון קטן בשם "הפעלה" (Run).</p>
+                    <p>2. בחלון שנפתח, הקלידו <strong>%appdata%</strong> ולחצו Enter.</p>
+                    <p>3. תיפתח לכם תיקייה. חפשו בתוכה תיקייה בשם <strong>CitizenFX</strong> ומחקו אותה.</p>
+                `
+            },
+            {
+                title: "מחיקת תיקיית DigitalEntitlements",
+                content: `
+                    <p>1. בתיקיית ה-appdata% שאתם נמצאים בה, לחצו על המילה <strong>AppData</strong> בסרגל הכתובות למעלה כדי לחזור תיקייה אחת אחורה.</p>
+                    <p>2. כנסו לתיקייה בשם <strong>Local</strong>.</p>
+                    <p>3. חפשו בתוך תיקיית Local תיקייה בשם <strong>DigitalEntitlements</strong> ומחקו אותה.</p>
+                `
+            },
+            {
+                title: "ניקוי קבצי FiveM",
+                content: `
+                    <p>זהו שלב מורכב, עקבו בזהירות:</p>
+                    <ol class="list-decimal list-inside space-y-2 mt-2">
+                        <li>חפשו "FiveM" בחיפוש של ווינדוס.</li>
+                        <li>לחצו קליק ימני על האפליקציה ובחרו "פתח מיקום קובץ".</li>
+                        <li>על הקובץ שסומן, לחצו שוב קליק ימני ובחרו "פתח מיקום קובץ".</li>
+                        <li>כעת אתם בתיקייה הראשית. כנסו לתיקייה בשם "FiveM Application Data".</li>
+                        <li>מחקו את התיקייה בשם <strong>citizen</strong>.</li>
+                        <li>כנסו לתיקייה בשם <strong>data</strong>.</li>
+                        <li>בתוך תיקיית data, <strong>מחקו הכל חוץ מהתיקייה game-storage</strong>.</li>
+                    </ol>
+                `
+            },
+            {
+                title: "ריקון סל המיחזור",
+                content: `
+                    <p>גשו לסל המיחזור על שולחן העבודה, לחצו עליו קליק ימני ובחרו "רוקן את סל המיחזור" כדי למחוק את כל הקבצים לצמיתות.</p>
+                `
+            },
+            {
+                title: "סגירת תוכנות משחק אחרות",
+                content: `
+                    <p>ודאו שכל תוכנות המשחקים האחרות סגורות לחלוטין (כמו Epic Games, Vanguard, Riot Client וכו'). בדקו גם ליד השעון שאין אייקונים שלהן פועלים ברקע.</p>
+                `
+            },
+            {
+                title: "הפעלת הספופר",
+                content: `
+                    <p>פתחו את תוכנת האן באן של הבסטה ובצעו הורדת באנים.</p>
+                    <p class="mt-4 font-bold text-yellow-400">חשוב מאוד:ישנה אפשרות, סמנו "Unlink Rockstar account" בתהליך.</p>
+                `
+            },
+            {
+                title: "התחברות לחשבון סטים חדש",
+                content: `
+                    <p>פתחו את Steam והתחברו לחשבון חדש שמעולם לא היה מקושר למשחק.</p>
+                `
+            },
+            {
+                title: "התחברות לחשבון דיסקורד חדש",
+                content: `
+                    <p>פתחו את דיסקורד והתחברו לחשבון חדש.</p>
+                `
+            },
+            {
+                title: "הפעלת VPN (אופציונלי)",
+                content: `
+                    <p>זהו שלב אופציונלי אך מומלץ. אם יש לכם VPN, זה הזמן להפעיל אותו.</p>
+                `
+            },
+            {
+                title: "התחברות ל-FiveM",
+                content: `
+                    <p>פתחו את FiveM. התחברו לחשבון Rockstar חדש (או צרו אחד אם אין לכם).</p>
+                `
+            },
+            {
+                title: "סיום!",
+                content: `
+                    <p class="text-2xl font-bold text-green-400 text-center">כל הכבוד! סיימתם את התהליך.</p>
+                    <p class="text-center mt-4">אם עקבתם אחרי כל השלבים בצורה נכונה, הבאן אמור להיות מוסר.</p>
+                `
+            }
+        ];
+
+        const powershellCommands = [
+            'Get-AppxPackage Microsoft.XboxApp | Remove-AppxPackage',
+            'Get-AppxPackage Microsoft.Xbox.TCUI | Remove-AppxPackage',
+            'Get-AppxPackage Microsoft.XboxGameOverlay | Remove-AppxPackage',
+            'Get-AppxPackage Microsoft.XboxGamingOverlay | Remove-AppxPackage',
+            'Get-AppxPackage Microsoft.XboxIdentityProvider | Remove-AppxPackage',
+            'Get-AppxPackage Microsoft.XboxSpeechToTextOverlay | Remove-AppxPackage',
+            'Get-AppxPackage -Name Microsoft.GamingServices | Remove-AppPackage',
+            'winget uninstall 9MWPM2CQNLHN'
+        ];
+
+        let currentStep = 0;
+
+        const progressBar = document.getElementById('progressBar');
+        const stepContent = document.getElementById('stepContent');
+        const stepIndicator = document.getElementById('stepIndicator');
+        const nextBtn = document.getElementById('nextBtn');
+        const prevBtn = document.getElementById('prevBtn');
+
+        function renderStep() {
+            const stepData = steps[currentStep];
+            let contentHTML = `<h2 class="text-2xl font-semibold mb-4">${stepData.title}</h2>${stepData.content}`;
+            
+            stepContent.innerHTML = contentHTML;
+
+            if (stepData.title === "הרצת פקודות ב-PowerShell") {
+                const commandsContainer = document.getElementById('commands-container');
+                if (commandsContainer) {
+                    let commandsHTML = '';
+                    powershellCommands.forEach((cmd) => {
+                        commandsHTML += `
+                            <div class="command-block">
+                                <code>${cmd}</code>
+                                <button class="copy-btn" data-command="${cmd}">העתק</button>
+                            </div>
+                        `;
+                    });
+                    commandsContainer.innerHTML = commandsHTML;
+                    
+                    document.querySelectorAll('.copy-btn').forEach(button => {
+                        button.addEventListener('click', (e) => {
+                            const commandToCopy = e.target.getAttribute('data-command');
+                            // Using the Clipboard API for modern browsers
+                            navigator.clipboard.writeText(commandToCopy).then(() => {
+                                e.target.textContent = 'הועתק!';
+                                setTimeout(() => {
+                                    e.target.textContent = 'העתק';
+                                }, 2000);
+                            }).catch(err => {
+                                console.error('Failed to copy: ', err);
+                                // Fallback for older browsers could be implemented here
+                            });
+                        });
+                    });
+                }
+            }
+            
+            updateControls();
+        }
+
+        function updateControls() {
+            const progressPercentage = (currentStep / (steps.length - 1)) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            
+            stepIndicator.textContent = `שלב ${currentStep + 1} מתוך ${steps.length}`;
+
+            prevBtn.disabled = currentStep === 0;
+            
+            if (currentStep === steps.length - 1) {
+                nextBtn.textContent = 'סיום';
+            } else {
+                nextBtn.textContent = 'הבא';
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                renderStep();
+            } else {
+                // You can replace this alert with a more styled modal if you prefer
+                stepContent.innerHTML = `
+                    <p class="text-3xl font-bold text-green-400 text-center">כל הכבוד! סיימתם את התהליך.</p>
+                    <p class="text-center mt-4 text-lg">אם עקבתם אחרי כל השלבים בצורה נכונה, הבאן אמור להיות מוסר. מקווים לראות אתכם במשחק!</p>
+                `;
+                document.querySelector('.flex.justify-between.items-center.mt-6').classList.add('hidden');
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentStep > 0) {
+                currentStep--;
+                renderStep();
+            }
+        });
+
+        // Initial render for the wizard (it's hidden by default)
+        renderStep();
+    </script>
+
+</body>
+</html>
+
